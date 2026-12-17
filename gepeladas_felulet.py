@@ -14,7 +14,7 @@ def gepeladas_felulet(gepeladas_frame, matrica_elokeszites, automatikus_nyomtata
         for sor in gepeladas:
             if keresett and not sor[1].lower().startswith(keresett):
                 continue
-            megjelenitett_sor = sor[:5]
+            megjelenitett_sor = sor[:4] + [sor[7], sor[4]]
             megjelenitett_sor[3] = forint_szoveg(sor[3])
             if sorszam % 2 == 0:
                 szin = "paros"
@@ -208,18 +208,20 @@ def gepeladas_felulet(gepeladas_frame, matrica_elokeszites, automatikus_nyomtata
 
     gepeladas_tabla = ttk.Treeview(
         gepeladas_frame,
-        columns=("datum", "sorszam", "tipus", "ar", "megjegyzes"),
+        columns=("datum", "sorszam", "tipus", "ar", "nev", "megjegyzes"),
         show="headings", selectmode="browse")
     gepeladas_tabla.heading("datum", text="Dátum")
     gepeladas_tabla.heading("sorszam", text="Sorszám")
     gepeladas_tabla.heading("tipus", text="Típus")
     gepeladas_tabla.heading("ar", text="Ár")
+    gepeladas_tabla.heading("nev", text="Név")
     gepeladas_tabla.heading("megjegyzes", text="Megjegyzés")
     gepeladas_tabla.column("datum", width=120)
     gepeladas_tabla.column("sorszam", width=80)
     gepeladas_tabla.column("tipus", width=220)
     gepeladas_tabla.column("ar", width=120)
-    gepeladas_tabla.column("megjegyzes", width=400)
+    gepeladas_tabla.column("nev", width=180)
+    gepeladas_tabla.column("megjegyzes", width=220)
     gepeladas_tabla.tag_configure("paros", background="#c5c1c1")
     gepeladas_tabla.tag_configure("paratlan", background="#F1EDED")
     ge_gorgeto = ttk.Scrollbar(gepeladas_frame, orient="vertical", command=gepeladas_tabla.yview)
