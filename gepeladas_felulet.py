@@ -14,7 +14,7 @@ def gepeladas_felulet(gepeladas_frame, matrica_elokeszites, automatikus_nyomtata
         for sor in gepeladas:
             if keresett and not sor[1].lower().startswith(keresett):
                 continue
-            megjelenitett_sor = sor[:4] + [sor[7], sor[4]]
+            megjelenitett_sor = sor.copy()
             megjelenitett_sor[3] = forint_szoveg(sor[3])
             if sorszam % 2 == 0:
                 szin = "paros"
@@ -37,6 +37,28 @@ def gepeladas_felulet(gepeladas_frame, matrica_elokeszites, automatikus_nyomtata
     def gepeladas_kezdolap():
         ge_kereso_mezo.delete(0, "end")
         gepeladas_frissites()
+
+    def reszletek_frissitese(event=None):
+        kijelolt = gepeladas_tabla.selection()
+        megjegyzes_szoveg.config(state="normal")
+        vevo_szoveg.config(state="normal")
+        megjegyzes_szoveg.delete("1.0", "end")
+        vevo_szoveg.delete("1.0", "end")
+
+        if kijelolt:
+            sor = gepeladas_tabla.set(kijelolt[0])
+            megjegyzes_szoveg.insert("1.0", sor["megjegyzes"])
+            if sor["nev"]:
+                vevo_szoveg.insert("end", f"Név: {sor['nev']}\n")
+            if sor["email"]:
+                vevo_szoveg.insert("end", f"E-mail: {sor['email']}")
+
+        megjegyzes_szoveg.config(state="disabled")
+        vevo_szoveg.config(state="disabled")
+
+    def kijeloles_torles(event):
+        if gepeladas_tabla.identify("region", event.x, event.y) != "cell":
+            gepeladas_tabla.selection_remove(gepeladas_tabla.selection())
 
     def gepeladas_adatlap(db_id=None):
         adatok = None
@@ -191,7 +213,7 @@ def gepeladas_felulet(gepeladas_frame, matrica_elokeszites, automatikus_nyomtata
     gepeladas_felso.pack(fill="x", padx=10, pady=10)
 
     ttk.Label(gepeladas_felso, text="Sorszám:").pack(side="left")
-    ge_kereso_mezo = ttk.Entry(gepeladas_felso, width=30)
+    ge_kereso_mezo = ttk.Entry(gepeladas_felso, width=12)
     ge_kereso_mezo.pack(side="left", padx=1)
     ge_kereso_mezo.bind("<Return>", lambda event: gepeladas_kereses())
 
@@ -208,26 +230,44 @@ def gepeladas_felulet(gepeladas_frame, matrica_elokeszites, automatikus_nyomtata
 
     gepeladas_tabla = ttk.Treeview(
         gepeladas_frame,
-        columns=("datum", "sorszam", "tipus", "ar", "nev", "megjegyzes"),
+        columns=("datum", "sorszam", "tipus", "ar", "megjegyzes", "id", "email", "nev"),
+        displaycolumns=("datum", "sorszam", "tipus", "nev", "ar"),
         show="headings", selectmode="browse")
-    gepeladas_tabla.heading("datum", text="Dátum")
-    gepeladas_tabla.heading("sorszam", text="Sorszám")
-    gepeladas_tabla.heading("tipus", text="Típus")
-    gepeladas_tabla.heading("ar", text="Ár")
-    gepeladas_tabla.heading("nev", text="Név")
-    gepeladas_tabla.heading("megjegyzes", text="Megjegyzés")
+    gepeladas_tabla.heading("datum", text="Dátum", anchor="w")
+    gepeladas_tabla.heading("sorszam", text="Sorszám", anchor="w")
+    gepeladas_tabla.heading("tipus", text="Típus", anchor="w")
+    gepeladas_tabla.heading("nev", text="Név", anchor="w")
+    gepeladas_tabla.heading("ar", text="Ár", anchor="w")
     gepeladas_tabla.column("datum", width=120)
     gepeladas_tabla.column("sorszam", width=80)
-    gepeladas_tabla.column("tipus", width=220)
+    gepeladas_tabla.column("tipus", width=170)
+    gepeladas_tabla.column("nev", width=200)
     gepeladas_tabla.column("ar", width=120)
-    gepeladas_tabla.column("nev", width=180)
-    gepeladas_tabla.column("megjegyzes", width=220)
     gepeladas_tabla.tag_configure("paros", background="#c5c1c1")
     gepeladas_tabla.tag_configure("paratlan", background="#F1EDED")
+
+    also_sav = ttk.Frame(gepeladas_frame)
+    also_sav.pack(side="bottom", fill="x", padx=10, pady=10)
+    also_sav.columnconfigure((0, 1), weight=1, uniform="doboz")
+
+    megjegyzes_doboz = ttk.Frame(also_sav)
+    megjegyzes_doboz.grid(row=0, column=0, sticky="nsew", padx=(0, 5))
+    ttk.Label(megjegyzes_doboz, text="Megjegyzés:", font=("Space Grotesk", 12, "bold")).pack(anchor="w")
+    megjegyzes_szoveg = ttk.Text(megjegyzes_doboz, height=5, width=1, wrap="word", state="disabled", font=("Space Grotesk", 11))
+    megjegyzes_szoveg.pack(fill="both", expand=True, pady=10)
+
+    vevo_doboz = ttk.Frame(also_sav)
+    vevo_doboz.grid(row=0, column=1, sticky="nsew", padx=(5, 0))
+    ttk.Label(vevo_doboz, text="Vevő adatai:", font=("Space Grotesk", 12, "bold")).pack(anchor="w")
+    vevo_szoveg = ttk.Text(vevo_doboz, height=5, width=1, wrap="word", state="disabled", font=("Space Grotesk", 11))
+    vevo_szoveg.pack(fill="both", expand=True, pady=10)
+
     ge_gorgeto = ttk.Scrollbar(gepeladas_frame, orient="vertical", command=gepeladas_tabla.yview)
     ge_gorgeto.pack(side="right", fill="y")
     gepeladas_tabla.configure(yscrollcommand=ge_gorgeto.set)
-    gepeladas_tabla.pack(fill="both", expand=True, padx=10, pady=10)
+    gepeladas_tabla.pack(fill="both", expand=True, padx=10, pady=(0, 5))
+    gepeladas_tabla.bind("<<TreeviewSelect>>", reszletek_frissitese)
+    gepeladas_tabla.bind("<Button-1>", kijeloles_torles, add="+")
     gepeladas_tabla.bind("<Double-1>", lambda event: gepeladas_modositas())
 
 
