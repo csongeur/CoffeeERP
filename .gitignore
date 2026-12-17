@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+.env
+.env.*
+*.sql
+*.sql.gz
+*.bak
+*.local.php
+dist/
+build/
+.vscode/
+.idea/
+Thumbs.db

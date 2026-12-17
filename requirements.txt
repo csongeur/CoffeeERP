@@ -1,0 +1,5 @@
+ttkbootstrap
+Pillow
+requests
+keyring
+pywin32; sys_platform == "win32"

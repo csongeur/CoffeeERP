@@ -1,0 +1,5 @@
+Options -Indexes
+
+<FilesMatch "^(auth|db|adat_ellenorzes|email_seged|email_config|garancia_config)\.php$">
+    Require all denied
+</FilesMatch>
