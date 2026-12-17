@@ -2,7 +2,7 @@
 
 A Windows desktop application for coffee machine repair shops. Staff can locate a machine by shelf, follow a repair through pickup, record sales and review monthly totals in Hungarian forints.
 
-**[Illustrated English guide](docs/CoffeeERP-Guide.pdf)** · [Sale form](docs/screenshots/sale-form.png) · [Financial summary](docs/screenshots/finance.png)
+**User guide in English and Hungarian** — [PDF](docs/CoffeeERP-Guide.pdf) · [Word](docs/CoffeeERP-Guide.docx) · [Sale form](docs/screenshots/sale-form.png) · [Financial summary](docs/screenshots/finance.png)
 
 ![CoffeeERP service queue with fictional records](docs/screenshots/service.png)
 
